@@ -59,14 +59,36 @@ function normalAt(x, z) {
   return normalize3([-hx / 4, 1, -hz / 4]);
 }
 
-function heightBandColor(avg, detail, terrainColors) {
+// Soft four-tone elevation ramp. Every transition is a wide smoothstep driven by the
+// continuous cell height and a very low-frequency snowline tone, so slopes fade smoothly
+// instead of showing hard bands or a jagged snowline.
+function heightBandColor(h, tone, terrainColors) {
   const t = terrainColors;
-  const snowLine = 36 + detail * 5;
-  let c = mixRgb(t.sand, t.grass, smoothstep(-1.2, 2.4, avg));
-  c = mixRgb(c, t.forest, smoothstep(9, 22, avg));
-  c = mixRgb(c, t.rock, smoothstep(20, 33, avg) * (1 - smoothstep(snowLine - 6, snowLine + 4, avg)));
-  c = mixRgb(c, t.snow, smoothstep(snowLine - 7, snowLine + 9, avg));
+  const snowLine = 44 + tone * 8;
+  let c = mixRgb(t.sand, t.grass, smoothstep(0.4, 6.0, h));
+  c = mixRgb(c, t.forest, smoothstep(7, 23, h) * 0.78);
+  c = mixRgb(c, t.rock, smoothstep(22, 46, h));
+  c = mixRgb(c, t.snow, smoothstep(snowLine - 10, snowLine + 14, h));
   return c;
+}
+
+function terrainColorAt(h, fogAmt, sceneDef) {
+  const base = heightBandColor(Math.max(h, 0.4), 0.55, sceneDef.terrain);
+  const lift = 0.9 + 0.12 * smoothstep(0, 55, h);
+  let lit = [
+    clamp(Math.round(base[0] * lift), 0, 255),
+    clamp(Math.round(base[1] * lift), 0, 255),
+    clamp(Math.round(base[2] * lift), 0, 255),
+  ];
+  if (h > 30) {
+    lit = mixRgb(lit, sceneDef.sun, smoothstep(30, 58, h) * 0.06);
+  }
+  return mixRgb(lit, sceneDef.fog, fogAmt);
+}
+
+function fogAmount(x, z, camPos, density) {
+  const d = Math.hypot(x - camPos[0], z - camPos[2]);
+  return clamp(1 - Math.exp(-d * density), 0, 0.96);
 }
 
 export function createTerrainRenderer() {
@@ -227,6 +249,8 @@ export function createTerrainRenderer() {
       const z1 = z0 + TERRAIN.zStep;
       const h0 = rowAt(r);
       const h1 = rowAt(r + 1);
+      const hPrev = rowAt(r - 1);
+      const hNext = rowAt(r + 2);
       const p00 = [];
       const p10 = [];
       const p01 = [];
@@ -287,26 +311,71 @@ export function createTerrainRenderer() {
 
         if (maxH < 0.55) continue;
 
-        const slope = (hb - ha) / TERRAIN.xStep;
-        const slopeZ = (hc - ha) / TERRAIN.zStep;
-        const n = normalize3([-slope, 1, -slopeZ]);
-        const detail = valueNoise2(xMid * 0.03 + 4, zMid * 0.03 + 9);
-        const base = heightBandColor(Math.max(avgH, 0.4), detail, sceneDef.terrain);
-        let shade = 0.5 + 0.68 * Math.max(0, dot3(n, light));
-        const patch = valueNoise2(xMid * 0.035 + 31, zMid * 0.035 + 47);
-        shade *= 0.88 + patch * 0.15;
-        if (avgH > 30 && maxH > 33) shade += 0.04;
-        let lit = [
-          clamp(Math.round(base[0] * shade), 0, 255),
-          clamp(Math.round(base[1] * shade), 0, 255),
-          clamp(Math.round(base[2] * shade), 0, 255),
+        // Fit an affine height plane over the quad on screen, then interpolate the
+        // height-driven palette along that screen-space gradient. Both axes stay continuous.
+        const hc0 = (ha + hb + hc + hd) * 0.25;
+        let sxx = 0;
+        let sxy = 0;
+        let syy = 0;
+        let sxh = 0;
+        let syh = 0;
+        const corners = [
+          [a.x - gx, a.y - gy, ha - hc0],
+          [b.x - gx, b.y - gy, hb - hc0],
+          [d.x - gx, d.y - gy, hc - hc0],
+          [e.x - gx, e.y - gy, hd - hc0],
         ];
-        if (avgH > 26) {
-          const rim = smoothstep(26, 46, avgH) * (0.1 + 0.12 * detail);
-          lit = mixRgb(lit, sceneDef.sun, rim);
+        let tMin = 0;
+        let tMax = 0;
+        let ux = 0;
+        let uy = 0;
+        let gradH = 0;
+        for (const [dx0, dy0, dh0] of corners) {
+          sxx += dx0 * dx0;
+          sxy += dx0 * dy0;
+          syy += dy0 * dy0;
+          sxh += dx0 * dh0;
+          syh += dy0 * dh0;
         }
-        const fogged = mixRgb(lit, sceneDef.fog, clamp(fogT, 0, 0.96));
-        ctx.fillStyle = `rgb(${fogged[0]},${fogged[1]},${fogged[2]})`;
+        const det = sxx * syy - sxy * sxy;
+        if (Math.abs(det) > 1e-4) {
+          const ga = (sxh * syy - syh * sxy) / det;
+          const gb = (syh * sxx - sxh * sxy) / det;
+          gradH = Math.hypot(ga, gb);
+          if (gradH > 1e-5) {
+            ux = ga / gradH;
+            uy = gb / gradH;
+            tMin = 1e9;
+            tMax = -1e9;
+            for (const [dx0, dy0] of corners) {
+              const proj = dx0 * ux + dy0 * uy;
+              if (proj < tMin) tMin = proj;
+              if (proj > tMax) tMax = proj;
+            }
+          }
+        }
+        const fogAmt = clamp(fogT, 0, 0.96);
+        if (gradH > 1e-5 && (tMax - tMin) * gradH > 0.08) {
+          const hLo = hc0 + gradH * tMin;
+          const hHi = hc0 + gradH * tMax;
+          const cLo = terrainColorAt(hLo, fogAmt, sceneDef);
+          const cHi = terrainColorAt(hHi, fogAmt, sceneDef);
+          const cd = Math.abs(cLo[0] - cHi[0]) + Math.abs(cLo[1] - cHi[1]) + Math.abs(cLo[2] - cHi[2]);
+          if (cd > 2) {
+            const grad = ctx.createLinearGradient(gx + ux * tMin, gy + uy * tMin, gx + ux * tMax, gy + uy * tMax);
+            grad.addColorStop(0, `rgb(${cLo[0]},${cLo[1]},${cLo[2]})`);
+            grad.addColorStop(1, `rgb(${cHi[0]},${cHi[1]},${cHi[2]})`);
+            ctx.fillStyle = grad;
+          } else {
+            const mr = Math.round((cLo[0] + cHi[0]) * 0.5);
+            const mg = Math.round((cLo[1] + cHi[1]) * 0.5);
+            const mb = Math.round((cLo[2] + cHi[2]) * 0.5);
+            ctx.fillStyle = `rgb(${mr},${mg},${mb})`;
+          }
+        } else {
+          const c = terrainColorAt(hc0, fogAmt, sceneDef);
+          ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+        }
         ctx.fill();
       }
     }

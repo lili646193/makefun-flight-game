@@ -93,29 +93,30 @@ export function drawTitle(ctx, flight, best, time) {
   ctx.strokeStyle = rule;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
-  ctx.moveTo(420, 267);
-  ctx.lineTo(860, 267);
+  ctx.moveTo(420, 262);
+  ctx.lineTo(860, 262);
   ctx.stroke();
   ctx.fillStyle = 'rgba(255, 232, 180, 0.95)';
   ctx.beginPath();
-  ctx.moveTo(640, 262);
-  ctx.lineTo(646, 267);
-  ctx.lineTo(640, 272);
-  ctx.lineTo(634, 267);
+  ctx.moveTo(640, 257);
+  ctx.lineTo(646, 262);
+  ctx.lineTo(640, 267);
+  ctx.lineTo(634, 262);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 
   ctx.font = `500 17px ${FONT}`;
   ctx.fillStyle = 'rgba(232, 244, 252, 0.9)';
-  ctx.fillText('Thread sixteen glowing rings over the snowline and sea, then land on the coast strip.', 640, 286);
+  ctx.fillText('Thread sixteen glowing rings over the snowline and sea, then land on the coast strip.', 640, 281);
   ctx.fillStyle = 'rgba(173, 197, 216, 0.92)';
   ctx.font = `500 14px ${FONT}`;
-  ctx.fillText('Chase camera · glass cockpit · afterburner · radio tower · offline single-file build', 640, 311);
+  ctx.fillText('Chase camera · glass cockpit · afterburner · radio tower · offline single-file build', 640, 304);
 
   const pulse = 0.86 + 0.14 * Math.sin(time * 3.4);
-  roundedRect(ctx, 422, 342, 436, 56, 28);
-  const button = ctx.createLinearGradient(0, 342, 0, 398);
+  const buttonY = 354;
+  roundedRect(ctx, 422, buttonY, 436, 56, 28);
+  const button = ctx.createLinearGradient(0, buttonY, 0, buttonY + 56);
   button.addColorStop(0, `rgba(255, 214, 120, ${0.95 * pulse})`);
   button.addColorStop(1, `rgba(255, 160, 78, ${0.95 * pulse})`);
   ctx.fillStyle = button;
@@ -124,7 +125,7 @@ export function drawTitle(ctx, flight, best, time) {
   ctx.lineWidth = 1.6;
   ctx.stroke();
   ctx.save();
-  roundedRect(ctx, 422, 342, 436, 56, 28);
+  roundedRect(ctx, 422, buttonY, 436, 56, 28);
   ctx.clip();
   const sweepX = 422 + ((time * 0.22) % 1) * 560 - 90;
   const sweep = ctx.createLinearGradient(sweepX, 0, sweepX + 112, 0);
@@ -133,35 +134,36 @@ export function drawTitle(ctx, flight, best, time) {
   sweep.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = sweep;
   ctx.beginPath();
-  ctx.moveTo(sweepX + 34, 342);
-  ctx.lineTo(sweepX + 146, 342);
-  ctx.lineTo(sweepX + 102, 398);
-  ctx.lineTo(sweepX - 10, 398);
+  ctx.moveTo(sweepX + 34, buttonY);
+  ctx.lineTo(sweepX + 146, buttonY);
+  ctx.lineTo(sweepX + 102, buttonY + 56);
+  ctx.lineTo(sweepX - 10, buttonY + 56);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#20150a';
   ctx.font = `800 18px ${FONT}`;
-  ctx.fillText('PRESS SPACE OR CLICK TO FLY', 640, 371);
+  ctx.fillText('PRESS SPACE OR CLICK TO FLY', 640, buttonY + 29);
 
+  // Control chips sit flush with the bottom edge, narrowed to clear the corner cards.
   const chips = [
-    ['A / D · BANK', 286, 112],
-    ['W / S · PITCH', 408, 112],
-    ['SPACE · BURN', 530, 112],
-    ['SHIFT · BRAKE', 652, 112],
-    ['P · PAUSE', 774, 112],
-    ['R · RESTART', 896, 112],
+    ['A/D · BANK', 337, 96],
+    ['W/S · PITCH', 439, 96],
+    ['SPACE · BURN', 541, 96],
+    ['SHIFT · BRAKE', 643, 96],
+    ['P · PAUSE', 745, 96],
+    ['R · RESTART', 847, 96],
   ];
-  ctx.font = `700 11px ${MONO}`;
+  ctx.font = `700 10px ${MONO}`;
   for (const [text, x, w] of chips) {
-    roundedRect(ctx, x, 432, w, 30, 15);
-    ctx.fillStyle = 'rgba(5, 14, 24, 0.68)';
+    roundedRect(ctx, x, 684, w, 26, 13);
+    ctx.fillStyle = 'rgba(5, 14, 24, 0.74)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(126, 210, 244, 0.35)';
     ctx.lineWidth = 1.1;
     ctx.stroke();
     ctx.fillStyle = 'rgba(232, 248, 255, 0.92)';
-    ctx.fillText(text, x + w / 2, 448);
+    ctx.fillText(text, x + w / 2, 698);
   }
   drawTitleCards(ctx, flight, best);
 }

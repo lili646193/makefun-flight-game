@@ -40,9 +40,4 @@ export function drawTitleCards(ctx, flight, best) {
   ctx.fillStyle = 'rgba(159, 180, 200, 0.88)';
   ctx.font = `600 10px ${FONT}`;
   ctx.fillText('+4.2 s PER RING · LAND TO BANK', 964, 670);
-
-  ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(173, 197, 216, 0.62)';
-  ctx.font = `600 11px ${FONT}`;
-  ctx.fillText('MADE ORIGINALLY FOR MAKE.FUN · PLAYS OFFLINE IN DESKTOP CHROME', 640, 704);
 }

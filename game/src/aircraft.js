@@ -113,7 +113,7 @@ export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(bank);
-  ctx.scale(0.93 + boost * 0.03, 0.93 + boost * 0.03);
+  ctx.scale(0.84 + boost * 0.025, 0.84 + boost * 0.025);
   ctx.lineJoin = 'round';
 
   // Wingtip vapour trails while pulling or boosting.
@@ -147,7 +147,7 @@ export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
     grad.addColorStop(0, '#f4f1e4');
     grad.addColorStop(0.45, '#d7dde0');
     grad.addColorStop(1, '#8c99a8');
-    path(ctx, wing, grad, 'rgba(26,40,52,0.65)', 1.4);
+    path(ctx, wing, grad, 'rgba(12,24,36,0.88)', 2.2);
     path(
       ctx,
       [
@@ -199,7 +199,7 @@ export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
   bodyGrad.addColorStop(0.35, '#e9e7da');
   bodyGrad.addColorStop(0.72, '#b8c4cc');
   bodyGrad.addColorStop(1, '#667688');
-  path(ctx, fuselage, bodyGrad, 'rgba(31,45,58,0.65)', 1.4);
+  path(ctx, fuselage, bodyGrad, 'rgba(12,24,36,0.88)', 2.2);
   path(
     ctx,
     [
@@ -241,8 +241,8 @@ export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
       [7, -61],
     ],
     canopyGrad,
-    'rgba(162,236,255,0.8)',
-    1.4,
+    'rgba(132,226,250,0.92)',
+    1.9,
   );
   path(
     ctx,
@@ -283,8 +283,8 @@ export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
         [ex + 10, 4],
       ],
       podGrad,
-      'rgba(27,42,55,0.7)',
-      1.2,
+      'rgba(12,24,36,0.88)',
+      1.9,
     );
     const nozzleY = 43;
     ctx.save();
@@ -319,8 +319,8 @@ export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
       [-59, 58],
     ],
     tailGrad,
-    'rgba(30,45,58,0.65)',
-    1.3,
+    'rgba(12,24,36,0.88)',
+    1.9,
   );
   path(ctx, [[-72, 51.5], [-64, 49], [-62, 53], [-69, 55]], 'rgba(38,160,170,0.88)', null);
   path(ctx, [[72, 51.5], [64, 49], [62, 53], [69, 55]], 'rgba(38,160,170,0.88)', null);
@@ -330,7 +330,7 @@ export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
   finGrad.addColorStop(0, '#f7f3e5');
   finGrad.addColorStop(0.55, '#c7d0d6');
   finGrad.addColorStop(1, '#67788a');
-  path(ctx, [[-8, 50], [8, 50], [4, -6], [-3, -6]], finGrad, 'rgba(26,42,54,0.7)', 1.3);
+  path(ctx, [[-8, 50], [8, 50], [4, -6], [-3, -6]], finGrad, 'rgba(12,24,36,0.88)', 1.9);
   path(ctx, [[-5.4, 4], [5, 4], [6.4, 15], [-6.2, 15]], 'rgba(30,150,166,0.9)', null);
   ctx.save();
   ctx.fillStyle = 'rgba(28,42,54,0.78)';

@@ -106,84 +106,66 @@ export function drawCourseRadar(ctx, flight, time) {
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(151, 228, 255, 0.82)';
+  ctx.fillStyle = 'rgba(151, 228, 255, 0.8)';
   ctx.font = `700 9px ${FONT}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('GOLDEN CIRCUIT · 16 GATES', x + 12, y + 8);
+  ctx.fillText('GOLDEN CIRCUIT', x + 14, y + 9);
   const next = nextRingOf(flight);
+  const gateNo = next ? next.index + 1 : flight.rings.length;
   ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(255, 214, 120, 0.95)';
-  ctx.font = `700 10px ${MONO}`;
+  ctx.fillStyle = 'rgba(151, 228, 255, 0.8)';
+  ctx.fillText(`GATE ${String(gateNo).padStart(2, '0')} / ${flight.rings.length}`, x + w - 14, y + 9);
+
+  // Large, readable next-gate readout on the left.
   const dist = next ? Math.max(0, next.z - flight.aircraft.z) : 0;
-  ctx.fillText(next ? `NEXT ${String(Math.round(dist)).padStart(3, '0')} m` : 'FINAL', x + w - 12, y + 8);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(151, 228, 255, 0.72)';
+  ctx.font = `700 8px ${FONT}`;
+  ctx.fillText('NEXT GATE', x + 14, y + 30);
+  ctx.fillStyle = 'rgba(255, 214, 120, 0.97)';
+  ctx.font = `700 25px ${MONO}`;
+  ctx.fillText(next ? `${String(Math.round(dist)).padStart(3, '0')} m` : 'LAND', x + 14, y + 42);
 
-  const mapX = x + 18;
-  const mapY = y + 28;
-  const mapW = w - 36;
-  const mapH = 44;
-  ctx.strokeStyle = 'rgba(80, 144, 172, 0.32)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(mapX, mapY, mapW, mapH);
-  ctx.strokeStyle = 'rgba(126, 170, 196, 0.25)';
-  ctx.beginPath();
-  ctx.moveTo(mapX, mapY + mapH / 2);
-  ctx.lineTo(mapX + mapW, mapY + mapH / 2);
-  ctx.stroke();
-
-  const totalZ = 2600;
-  const pxFor = (wx) => mapX + ((wx + 30) / 65) * mapW;
-  const pyFor = (z) => mapY + 4 + (1 - clamp(z / totalZ, 0, 1)) * (mapH - 8);
-
-  ctx.strokeStyle = 'rgba(103, 232, 255, 0.35)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  for (let z = 40; z <= totalZ; z += 60) {
-    const px = pxFor(courseX(z));
-    const py = pyFor(z);
-    if (z === 40) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.stroke();
-
-  for (const ring of flight.rings) {
-    const rx = pxFor(ring.x);
-    const ry = pyFor(ring.z);
+  // Sixteen gate pips, two rows of eight: passed teal, next pulsing gold, missed coral, ahead slate.
+  const pipW = 20;
+  const pipH = 12;
+  const pipGap = 5;
+  const pipX = x + 128;
+  const rowY = [y + 33, y + 55];
+  const beat = 0.62 + 0.38 * Math.sin(time * 5.2);
+  for (let i = 0; i < flight.rings.length; i += 1) {
+    const ring = flight.rings[i];
+    const col = i % 8;
+    const row = Math.floor(i / 8);
+    const bx = pipX + col * (pipW + pipGap);
+    const by = rowY[row];
+    const isNext = i === flight.nextRing;
+    roundedRect(ctx, bx, by, pipW, pipH, 3);
     if (ring.passed) {
-      ctx.fillStyle = 'rgba(114, 244, 182, 0.85)';
-      ctx.beginPath();
-      ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(96, 236, 186, 0.92)';
       ctx.fill();
-    } else if (ring === next) {
-      const pulse = 3.2 + Math.sin(time * 5.2) * 1.1;
-      ctx.fillStyle = '#ffd36e';
-      ctx.beginPath();
-      ctx.arc(rx, ry, pulse, 0, Math.PI * 2);
+    } else if (ring.missed) {
+      ctx.fillStyle = 'rgba(255, 122, 102, 0.8)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 207, 96, 0.4)';
-      ctx.beginPath();
-      ctx.arc(rx, ry, pulse + 3, 0, Math.PI * 2);
+    } else if (isNext) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(255, 200, 96, ${(0.26 + 0.22 * beat).toFixed(3)})`;
+      roundedRect(ctx, bx - 2, by - 2, pipW + 4, pipH + 4, 4);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = `rgba(255, 216, 122, ${(0.82 + 0.18 * beat).toFixed(3)})`;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 246, 214, 0.95)';
+      ctx.lineWidth = 1.3;
       ctx.stroke();
     } else {
-      ctx.fillStyle = 'rgba(170, 205, 224, 0.55)';
-      ctx.beginPath();
-      ctx.arc(rx, ry, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(62, 98, 122, 0.42)';
       ctx.fill();
+      ctx.strokeStyle = 'rgba(118, 190, 222, 0.34)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
   }
-
-  const ax = pxFor(flight.aircraft.x);
-  const ay = pyFor(flight.aircraft.z);
-  ctx.save();
-  ctx.translate(ax, ay);
-  ctx.rotate(-flight.aircraft.yaw);
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.moveTo(0, -5);
-  ctx.lineTo(3.4, 4);
-  ctx.lineTo(0, 2.4);
-  ctx.lineTo(-3.4, 4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
 }
