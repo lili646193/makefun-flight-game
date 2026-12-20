@@ -1,7 +1,7 @@
 // Sky, sun/moon, stars and layered cloud sprites in screen space, tilted with the camera's
 // bank so the horizon and weather feel attached to the flight.
 
-import { FIELD, FONT } from './config.js';
+import { FONT, VIEW } from './config.js';
 import { clamp, fract, rgb } from './math.js';
 import { drawSunShafts, drawSkyWisps } from './atmosphere.js';
 
@@ -25,8 +25,8 @@ const CLOUD_LAYOUT = [
 
 function makeCloudSprite(variant, sceneDef) {
   const canvas = document.createElement('canvas');
-  canvas.width = 420;
-  canvas.height = 180;
+  canvas.width = Math.round((VIEW.w * 21) / 64);
+  canvas.height = Math.round(VIEW.h / 4);
   const c = canvas.getContext('2d');
   const blobs = [
     [70, 112, 64, 38],
