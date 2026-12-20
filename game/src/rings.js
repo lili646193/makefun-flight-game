@@ -1,7 +1,7 @@
 // Ring course layout plus the glowing 3D gate renderer. Rings float over the valley and coast,
 // followed by the landing gate above the island runway.
 
-import { COURSE, FONT, MONO } from './config.js';
+import { COURSE, FONT, MONO, VIEW } from './config.js';
 import { clamp, smoothstep, rgb, rgba } from './math.js';
 import { terrainHeight } from './terrain.js';
 
@@ -37,7 +37,7 @@ export function createCourse(seed) {
 function ringScale(camera, ring) {
   const center = camera.project(ring.x, ring.y, ring.z);
   if (!center) return 0;
-  return (ring.radius * 640) / center.depth;
+  return (ring.radius * (camera.focal || 640)) / center.depth;
 }
 
 function traceRing(ctx, camera, ring, segments = 22) {
@@ -68,8 +68,8 @@ export function drawRings(ctx, camera, rings, nextIndex, sceneDef, time, finishM
   for (const ring of visible) {
     const center = camera.project(ring.x, ring.y, ring.z);
     if (!center) continue;
-    const screenR = (ring.radius * 640) / center.depth;
-    if (screenR < 2 || center.x < -260 || center.x > 1460) continue;
+    const screenR = (ring.radius * (camera.focal || 640)) / center.depth;
+    if (screenR < 2 || center.x < -screenR - 60 || center.x > VIEW.w + screenR + 60) continue;
     const isNext = ring.index === nextIndex;
     const distance = ring.z - camera.pos[2];
     const proximity = clamp(1 - (distance - 30) / 520, 0, 1);
@@ -122,25 +122,35 @@ export function drawRings(ctx, camera, rings, nextIndex, sceneDef, time, finishM
 
       const bracket = screenR * 1.2 + 8;
       const arm = Math.max(8, screenR * 0.28);
-      ctx.strokeStyle = rgba(sceneDef.sun, 0.8 * proximity + 0.2);
-      ctx.lineWidth = 2.2;
-      const corners = [
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ];
-      for (const [sx, sy] of corners) {
-        const bx = center.x + sx * bracket;
-        const by = center.y + sy * bracket;
-        ctx.beginPath();
-        ctx.moveTo(bx - sx * arm, by);
-        ctx.lineTo(bx, by);
-        ctx.lineTo(bx, by - sy * arm);
-        ctx.stroke();
+      const bracketVisible =
+        screenR < 190 &&
+        center.x - bracket > 18 &&
+        center.x + bracket < VIEW.w - 18 &&
+        center.y - bracket > 158 &&
+        center.y + bracket < VIEW.h - 18;
+      if (bracketVisible) {
+        ctx.strokeStyle = rgba(sceneDef.sun, 0.8 * proximity + 0.2);
+        ctx.lineWidth = 2.2;
+        const corners = [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ];
+        for (const [sx, sy] of corners) {
+          const bx = center.x + sx * bracket;
+          const by = center.y + sy * bracket;
+          ctx.beginPath();
+          ctx.moveTo(bx - sx * arm, by);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(bx, by - sy * arm);
+          ctx.stroke();
+        }
       }
 
       const label = ring.final ? 'LANDING GATE' : `RING ${String(ring.index + 1).padStart(2, '0')}`;
+      const labelOk = center.x > 60 && center.x < VIEW.w - 60 && center.y - screenR - 8 > 130;
+      if (labelOk) {
       ctx.font = `700 ${clamp(screenR * 0.27, 11, 21)}px ${MONO}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -149,6 +159,7 @@ export function drawRings(ctx, camera, rings, nextIndex, sceneDef, time, finishM
       ctx.fillRect(center.x - textW / 2 - 7, center.y - screenR - 31, textW + 14, 22);
       ctx.fillStyle = rgba(sceneDef.sun, 0.98);
       ctx.fillText(label, center.x, center.y - screenR - 11);
+      }
     }
 
     const studCount = 8;
@@ -168,7 +179,7 @@ export function drawRings(ctx, camera, rings, nextIndex, sceneDef, time, finishM
     ctx.font = `700 18px ${FONT}`;
     ctx.fillStyle = rgb(sceneDef.ring);
     ctx.textAlign = 'center';
-    ctx.fillText('FOLLOW THE RINGS TO THE COAST STRIP', 640, 126);
+    ctx.fillText('FOLLOW THE RINGS TO THE COAST STRIP', VIEW.cx, 126);
     ctx.restore();
   }
 }

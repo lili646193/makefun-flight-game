@@ -1,6 +1,6 @@
 // Primary flight display elements: artificial horizon ball and rotating compass rose.
 
-import { FONT, MONO } from './config.js';
+import { FONT, MONO, VIEW } from './config.js';
 
 export function headingOf(state) {
   return (((72 + (state.yaw * 180) / Math.PI) % 360) + 360) % 360;
@@ -8,7 +8,7 @@ export function headingOf(state) {
 
 export function drawAttitude(ctx, aircraft) {
   const cx = 190;
-  const cy = 662;
+  const cy = VIEW.h - 58;
   const r = 43;
   ctx.save();
   ctx.beginPath();
@@ -70,8 +70,8 @@ export function drawAttitude(ctx, aircraft) {
 }
 
 export function drawCompassRose(ctx, aircraft) {
-  const cx = 836;
-  const cy = 662;
+  const cx = VIEW.w - 444;
+  const cy = VIEW.h - 58;
   const r = 41;
   const face = ctx.createRadialGradient(cx - 12, cy - 14, 1, cx, cy, r * 1.1);
   face.addColorStop(0, 'rgba(26, 48, 66, 0.96)');

@@ -2,9 +2,10 @@
 // rules and autopilot from the start of the circuit until a chosen ring approach, so every
 // screenshot is a genuine render of the playable game.
 
-import { FIELD, SCENES, STEP } from './config.js';
+import { AIRCRAFT, STEP } from './config.js';
 import { createFlight, resetFlight, stepFlight, nextRingOf } from './flight.js';
 import { autopilotControls } from './autopilot.js';
+import { terrainHeight } from './terrain.js';
 
 function advance(flight, seconds, options) {
   const steps = Math.round(seconds / STEP);
@@ -60,6 +61,50 @@ export function stageShot(name, existingFlight) {
     flight.messageTone = 'info';
     flight.messageTimer = 4;
     return { scene, time: 22.5, name, flight };
+  }
+
+  if (name === 'low' || name === 'ridge') {
+    // Self-check views: skimming the valley floor looking straight ahead, and looking
+    // across the valley toward the western ridge wall. Both are real play-mode frames.
+    scene = 'day';
+    advanceUntil(flight, (f) => f.aircraft.z > 700, 28, { boost: true, minBoost: 0.18 });
+    const a = flight.aircraft;
+    if (name === 'low') {
+      a.x = 6;
+      a.z = 760;
+      a.yaw = 0;
+      a.roll = 0;
+      a.pitch = 0;
+      a.y = terrainHeight(a.x, a.z) + AIRCRAFT.clearance + 1.1;
+      a.speed = AIRCRAFT.cruise;
+      flight.message = 'LOW LEVEL · HOLD THE VALLEY LINE';
+    } else {
+      a.x = 30;
+      a.z = 980;
+      a.yaw = -1.18;
+      a.roll = 0.12;
+      a.pitch = 0.02;
+      a.y = Math.max(terrainHeight(a.x, a.z) + AIRCRAFT.clearance + 8, 24);
+      a.speed = AIRCRAFT.cruise;
+      flight.message = 'AURIC WALL · WESTERN RIDGE';
+    }
+    a.boostEnergy = 0.72;
+    a.engineGlow = 0.56;
+    let idx = 0;
+    while (idx < flight.rings.length && flight.rings[idx].z < a.z) {
+      flight.rings[idx].passed = true;
+      idx += 1;
+    }
+    flight.nextRing = idx;
+    flight.ringsPassed = idx;
+    flight.combo = Math.max(1, Math.min(4, idx));
+    flight.bestCombo = flight.combo;
+    flight.score = idx * 145;
+    flight.elapsed = 14.5;
+    flight.timeLeft = 58;
+    flight.messageTone = 'info';
+    flight.messageTimer = 4;
+    return { scene, time: 15.8, name, flight };
   }
 
   if (name === 'night') {

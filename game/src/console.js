@@ -1,6 +1,6 @@
 // Centre console (afterburner, thrust, engine glow, status lamps) and the course radar strip.
 
-import { FONT, MONO } from './config.js';
+import { FONT, MONO, VIEW } from './config.js';
 import { clamp } from './math.js';
 import { nextRingOf } from './flight.js';
 
@@ -20,8 +20,11 @@ function roundedRect(ctx, x, y, w, h, r) {
 }
 
 export function drawAfterburnerConsole(ctx, flight, time) {
-  const x = 456;
-  const y = 620;
+  const radarX = VIEW.w - 380;
+  const leftClusterRight = 428;
+  const compassLeft = radarX - 64 - 41;
+  const x = Math.round((leftClusterRight + compassLeft) / 2 - 157);
+  const y = VIEW.h - 100;
   const w = 314;
   const h = 86;
   roundedRect(ctx, x, y, w, h, 10);
@@ -95,8 +98,8 @@ function courseX(z) {
 }
 
 export function drawCourseRadar(ctx, flight, time) {
-  const x = 900;
-  const y = 620;
+  const x = VIEW.w - 380;
+  const y = VIEW.h - 100;
   const w = 350;
   const h = 86;
   roundedRect(ctx, x, y, w, h, 10);

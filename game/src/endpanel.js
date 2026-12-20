@@ -1,15 +1,16 @@
 // Pause and result overlays: landing-cleared, terrain-impact and clock-expired cards with
 // score, ring tally, best combo, flight time and replay prompt.
 
-import { FIELD, FONT, MONO } from './config.js';
+import { FIELD, FONT, MONO, VIEW } from './config.js';
 import { roundedRect } from './topcard.js';
 
-const W = FIELD.width;
-const H = FIELD.height;
-
 export function drawPause(ctx) {
+  const W = VIEW.w;
+  const H = VIEW.h;
   ctx.fillStyle = 'rgba(2, 8, 15, 0.62)';
   ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(VIEW.cx - 640, (H - 720) * 0.5);
   roundedRect(ctx, 400, 214, 480, 264, 18);
   ctx.fillStyle = 'rgba(6, 16, 27, 0.94)';
   ctx.fill();
@@ -33,6 +34,7 @@ export function drawPause(ctx) {
   ctx.fillStyle = 'rgba(151, 228, 255, 0.88)';
   ctx.font = `600 13px ${FONT}`;
   ctx.fillText('Space or click to resume', 640, 446);
+  ctx.restore();
 }
 
 function stat(ctx, label, value, x, color) {
@@ -148,6 +150,8 @@ function crashFlair(ctx, phase) {
 }
 
 export function drawEnd(ctx, flight, best) {
+  const W = VIEW.w;
+  const H = VIEW.h;
   const finish = flight.outcome === 'finish';
   const crash = flight.outcome === 'crash';
   const accent = finish ? '#ffd47a' : '#ff9278';
@@ -162,6 +166,8 @@ export function drawEnd(ctx, flight, best) {
     ctx.fillStyle = crash ? 'rgba(16, 5, 7, 0.68)' : 'rgba(3, 10, 18, 0.62)';
     ctx.fillRect(0, 0, W, H);
   }
+  ctx.save();
+  ctx.translate(VIEW.cx - 640, (H - 720) * 0.5);
 
   roundedRect(ctx, 300, 132, 680, 480, 20);
   ctx.fillStyle = 'rgba(5, 14, 24, 0.95)';
@@ -220,4 +226,5 @@ export function drawEnd(ctx, flight, best) {
   ctx.fillStyle = '#ffe2a8';
   ctx.font = `700 14px ${FONT}`;
   ctx.fillText('PRESS SPACE OR CLICK TO FLY AGAIN', 640, 590);
+  ctx.restore();
 }

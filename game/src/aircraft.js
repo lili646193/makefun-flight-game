@@ -2,7 +2,7 @@
 // Controls are bank, pitch, afterburner and airbrake; the renderer draws the lit aircraft,
 // canopy, twin nozzles, wingtip lights and navigation strobes in screen space.
 
-import { AIRCRAFT } from './config.js';
+import { AIRCRAFT, VIEW } from './config.js';
 import { clamp, lerp, rgba } from './math.js';
 
 export function resetAircraft(state, x = 6, y = 30, z = 170) {
@@ -103,8 +103,8 @@ function path(ctx, points, fillStyle, strokeStyle, lineWidth = 1.2) {
 }
 
 export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
-  const cx = 640 + offsetX + state.roll * 62;
-  const cy = 384 + offsetY + Math.sin(time * 2.1) * 2.2 - state.pitch * 42;
+  const cx = VIEW.cx + offsetX + state.roll * 62;
+  const cy = VIEW.cy + 24 + offsetY + Math.sin(time * 2.1) * 2.2 - state.pitch * 42;
   const bank = state.roll * 0.94;
   const pulse = 0.55 + 0.45 * Math.sin(time * 6.5);
   const strobe = Math.sin(time * 5.6) > 0.86 ? 1 : 0;

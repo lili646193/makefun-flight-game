@@ -1,6 +1,7 @@
 // Tuning and palettes for Ridgewing: Golden Circuit.
 
 export const FIELD = { width: 1280, height: 720 };
+export const VIEW = { w: 1280, h: 720, cx: 640, cy: 360, scale: 1 };
 export const STEP = 1 / 60;
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';

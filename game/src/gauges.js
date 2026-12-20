@@ -1,6 +1,6 @@
 // Three analogue gauges on the flight deck: airspeed, altimeter and vertical speed.
 
-import { FONT, MONO } from './config.js';
+import { FONT, MONO, VIEW } from './config.js';
 import { clamp } from './math.js';
 
 function dialFace(ctx, cx, cy, r, label) {
@@ -69,7 +69,7 @@ function digital(ctx, text, x, y) {
 
 export function drawAirspeed(ctx, aircraft) {
   const cx = 76;
-  const cy = 662;
+  const cy = VIEW.h - 58;
   const r = 42;
   dialFace(ctx, cx, cy, r, 'AIRSPEED km/h');
   dialTicks(ctx, cx, cy, r, 12, 3);
@@ -80,7 +80,7 @@ export function drawAirspeed(ctx, aircraft) {
 
 export function drawAltimeter(ctx, aircraft) {
   const cx = 306;
-  const cy = 662;
+  const cy = VIEW.h - 58;
   const r = 42;
   dialFace(ctx, cx, cy, r, 'ALT m');
   dialTicks(ctx, cx, cy, r, 10, 5);
@@ -91,7 +91,7 @@ export function drawAltimeter(ctx, aircraft) {
 
 export function drawVsi(ctx, aircraft) {
   const cx = 396;
-  const cy = 662;
+  const cy = VIEW.h - 58;
   const r = 32;
   dialFace(ctx, cx, cy, r, 'V/S');
   dialTicks(ctx, cx, cy, r, 4, 2);

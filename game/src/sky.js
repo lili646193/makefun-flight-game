@@ -117,8 +117,9 @@ export function createSkyRenderer() {
       ctx.globalAlpha = 1;
     }
 
+    const skyH = Math.min(H, W * 0.5625);
     const sunX = W * sceneDef.sunX - camera.yaw * 120;
-    const sunY = horizonY - (0.5 - sceneDef.sunY) * H;
+    const sunY = horizonY - (0.5 - sceneDef.sunY) * skyH;
     const sunSize = sceneDef.sunSize;
 
     drawSunShafts(ctx, sunX, sunY, sceneDef, time, horizonY, W);
@@ -168,9 +169,9 @@ export function createSkyRenderer() {
       const span = W + 620;
       let x = layer.x * W - 310 - camera.yaw * 340 - time * layer.drift * 2.2;
       x = ((x % span) + span) % span - 310;
-      const y = horizonY * layer.y + horizonY - 260 - 44;
+      const y = horizonY + skyH * (layer.y * 0.44 - 0.42);
       const w = W * layer.w;
-      const h = H * layer.h * 1.5;
+      const h = skyH * layer.h * 1.5;
       const wobble = Math.sin(time * 0.08 + layer.x * 12) * 5;
       ctx.globalAlpha = clamp(layer.alpha * (sceneKey === 'night' ? 0.68 : 1), 0, 1);
       ctx.drawImage(sprite, x, y + wobble, w, h);

@@ -2,6 +2,7 @@
 // shockwaves and a soft cinematic vignette. Everything is additive and screen-space cheap.
 
 import { clamp, smoothstep, rgba, rgb, fract } from './math.js';
+import { VIEW } from './config.js';
 
 const TAU = Math.PI * 2;
 
@@ -48,7 +49,7 @@ export function drawSunShafts(ctx, sunX, sunY, sceneDef, time, horizonY, W) {
 
   // Lens flare ghosts strung from the sun toward the frame centre.
   const cx = W * 0.5;
-  const cy = 360;
+  const cy = VIEW.cy;
   const vx = cx - sunX;
   const vy = cy - sunY;
   const ghosts = [
@@ -199,14 +200,14 @@ export function drawRingBurst(ctx, camera, flight, sceneDef, time, titleMode) {
   // Screen-space flash halo hugging the aircraft so the reward reads even after the gate passes.
   const pulse = alpha * alpha;
   const haloR = 112 + t * 150;
-  const halo = ctx.createRadialGradient(640, 420, haloR * 0.2, 640, 420, haloR);
+  const halo = ctx.createRadialGradient(VIEW.cx, VIEW.cy + 60, haloR * 0.2, VIEW.cx, VIEW.cy + 60, haloR);
   halo.addColorStop(0, rgb(sceneDef.ring, 0));
   halo.addColorStop(0.66, rgb(sceneDef.ring, 0.075 * pulse));
   halo.addColorStop(0.82, rgb(sceneDef.ring, 0.17 * pulse));
   halo.addColorStop(1, rgb(glow, 0));
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(640, 420, haloR, 0, TAU);
+  ctx.arc(VIEW.cx, VIEW.cy + 60, haloR, 0, TAU);
   ctx.fill();
   ctx.restore();
 }
@@ -240,6 +241,6 @@ export function drawCinematic(ctx, sceneDef, time, W, H, strength = 1) {
   wash.addColorStop(0.55, rgb(sceneDef.sunGlow, 0.018));
   wash.addColorStop(1, rgb(sceneDef.sunGlow, 0));
   ctx.fillStyle = wash;
-  ctx.fillRect(sunX - 580, 0, 1160, 640);
+  ctx.fillRect(sunX - 580, 0, 1160, H);
   ctx.restore();
 }

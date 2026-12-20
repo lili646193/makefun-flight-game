@@ -103,7 +103,7 @@ export function dot3(a, b) {
 
 // A chase camera behind a point with the aircraft's yaw and roll. The basis vectors are
 // returned with a project() that maps world [x, y, z] onto the 1280x720 logical canvas.
-export function createCamera(plane, yaw, roll) {
+export function createCamera(plane, yaw, roll, view) {
   const fx = Math.sin(yaw);
   const fz = Math.cos(yaw);
   const camX = plane.x - fx * 15.5;
@@ -135,9 +135,13 @@ export function createCamera(plane, yaw, roll) {
   up = u2;
 
   const pos = [camX, camY, camZ];
-  const focal = 640;
-  const halfW = 640;
-  const halfH = 360;
+  const vw = view && view.w ? view.w : 1280;
+  const vh = view && view.h ? view.h : 720;
+  const aspect = vw / vh;
+  const narrow = (16 / 9) / aspect;
+  const focal = 640 * Math.sqrt(narrow > 1 ? narrow : 1);
+  const halfW = vw * 0.5;
+  const halfH = vh * 0.5;
 
   function project(x, y, z) {
     const dx = x - pos[0];
@@ -162,6 +166,9 @@ export function createCamera(plane, yaw, roll) {
     up,
     yaw,
     roll: rollAngle,
+    focal,
+    halfW,
+    halfH,
     project,
   };
 }

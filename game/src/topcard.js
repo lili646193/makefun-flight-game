@@ -1,6 +1,6 @@
 // Mission card, speed/altitude cards and the radio call pill at the top of the HUD.
 
-import { FONT, MONO } from './config.js';
+import { FONT, MONO, VIEW } from './config.js';
 import { clamp } from './math.js';
 
 export function roundedRect(ctx, x, y, w, h, r) {
@@ -61,7 +61,8 @@ export function drawMissionCard(ctx, flight) {
 }
 
 export function drawStatusCards(ctx, heading, ias, alt) {
-  roundedRect(ctx, 1008, 20, 248, 102, 12);
+  const x = VIEW.w - 272;
+  roundedRect(ctx, x, 20, 248, 102, 12);
   ctx.fillStyle = 'rgba(6, 14, 24, 0.7)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(126, 210, 244, 0.28)';
@@ -79,11 +80,11 @@ export function drawStatusCards(ctx, heading, ias, alt) {
     ctx.textBaseline = 'top';
     ctx.font = `700 10px ${FONT}`;
     ctx.fillStyle = 'rgba(159, 180, 200, 0.88)';
-    ctx.fillText(rows[i][0], 1022, yy + 5);
+    ctx.fillText(rows[i][0], x + 14, yy + 5);
     ctx.textAlign = 'right';
     ctx.fillStyle = rows[i][2];
     ctx.font = `700 15px ${MONO}`;
-    ctx.fillText(rows[i][1], 1242, yy);
+    ctx.fillText(rows[i][1], x + 234, yy);
   }
 }
 
@@ -98,7 +99,7 @@ export function drawRadio(ctx, flight) {
   ctx.font = `700 13px ${FONT}`;
   const text = `TOWER · ${flight.message}`;
   const width = ctx.measureText(text).width + 34;
-  roundedRect(ctx, 640 - width / 2, 124, width, 30, 15);
+  roundedRect(ctx, VIEW.cx - width / 2, 124, width, 30, 15);
   ctx.fillStyle = 'rgba(5, 14, 23, 0.74)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(126, 210, 244, 0.25)';
@@ -107,6 +108,6 @@ export function drawRadio(ctx, flight) {
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, 640, 139.5);
+  ctx.fillText(text, VIEW.cx, 139.5);
   ctx.restore();
 }
