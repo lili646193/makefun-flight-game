@@ -48,7 +48,7 @@ export function createRenderer(canvas) {
     if (aircraft.z > 1560) drawRunway(ctx, camera, sceneDef, time);
     drawRings(ctx, camera, flight.rings, titleMode ? -1 : flight.nextRing, sceneDef, time, false);
     drawSpeedStreaks(ctx, aircraft, time);
-    drawAircraft(ctx, aircraft, time, 0, titleMode ? 150 : 0);
+    drawAircraft(ctx, aircraft, time, 0, titleMode ? 150 : 52);
 
     if (titleMode) {
       drawTitle(ctx, flight, best, time);

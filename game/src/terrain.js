@@ -9,8 +9,8 @@ const FIELD_HEIGHT = 720;
 export const TERRAIN = {
   xMin: -170,
   xMax: 170,
-  xStep: 4,
-  zStep: 5,
+  xStep: 5,
+  zStep: 6,
   farAhead: 390,
   nearBehind: 36,
 };
@@ -188,10 +188,24 @@ export function createTerrainRenderer() {
         const depthMid = Math.min(a.depth, b.depth, d.depth, e.depth);
 
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.lineTo(e.x, e.y);
-        ctx.lineTo(d.x, d.y);
+        const gx = (a.x + b.x + d.x + e.x) * 0.25;
+        const gy = (a.y + b.y + d.y + e.y) * 0.25;
+        let ox = a.x - gx;
+        let oy = a.y - gy;
+        let ol = Math.hypot(ox, oy) || 1;
+        ctx.moveTo(a.x + (ox / ol) * 0.9, a.y + (oy / ol) * 0.9);
+        ox = b.x - gx;
+        oy = b.y - gy;
+        ol = Math.hypot(ox, oy) || 1;
+        ctx.lineTo(b.x + (ox / ol) * 0.9, b.y + (oy / ol) * 0.9);
+        ox = e.x - gx;
+        oy = e.y - gy;
+        ol = Math.hypot(ox, oy) || 1;
+        ctx.lineTo(e.x + (ox / ol) * 0.9, e.y + (oy / ol) * 0.9);
+        ox = d.x - gx;
+        oy = d.y - gy;
+        ol = Math.hypot(ox, oy) || 1;
+        ctx.lineTo(d.x + (ox / ol) * 0.9, d.y + (oy / ol) * 0.9);
         ctx.closePath();
 
         if (maxH < 0.55) continue;
@@ -211,11 +225,8 @@ export function createTerrainRenderer() {
           clamp(Math.round(base[2] * shade), 0, 255),
         ];
         const fogged = mixRgb(lit, sceneDef.fog, clamp(fogT, 0, 0.96));
-        ctx.fillStyle = rgb(fogged);
+        ctx.fillStyle = `rgb(${fogged[0]},${fogged[1]},${fogged[2]})`;
         ctx.fill();
-        ctx.strokeStyle = ctx.fillStyle;
-        ctx.lineWidth = 1;
-        ctx.stroke();
       }
     }
   }

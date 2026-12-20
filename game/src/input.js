@@ -28,6 +28,7 @@ export function createInput(target) {
       PITCH_DOWN.has(event.code) ||
       CONFIRM.has(event.code) ||
       PAUSE.has(event.code) ||
+      event.code === 'KeyR' ||
       event.code === 'ShiftLeft' ||
       event.code === 'ShiftRight'
     ) {
