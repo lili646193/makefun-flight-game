@@ -98,23 +98,100 @@ export function createTerrainRenderer() {
     seaGrad.addColorStop(0.22, rgb(mixRgb(t.shallow, t.deep, 0.45)));
     seaGrad.addColorStop(0.7, rgb(t.deep));
     seaGrad.addColorStop(1, rgb(mixRgb(t.deep, [4, 20, 44], 0.25)));
+    function traceSea() {
+      ctx.beginPath();
+      ctx.moveTo(pFarLeft.x, pFarLeft.y);
+      ctx.lineTo(pFarRight.x, pFarRight.y);
+      ctx.lineTo(pNearRight.x, pNearRight.y);
+      ctx.lineTo(pNearLeft.x, pNearLeft.y);
+      ctx.closePath();
+    }
+
     ctx.fillStyle = seaGrad;
-    ctx.beginPath();
-    ctx.moveTo(pFarLeft.x, pFarLeft.y);
-    ctx.lineTo(pFarRight.x, pFarRight.y);
-    ctx.lineTo(pNearRight.x, pNearRight.y);
-    ctx.lineTo(pNearLeft.x, pNearLeft.y);
-    ctx.closePath();
+    traceSea();
     ctx.fill();
+
+    const spark = clamp(sceneDef.waterSparkle / 0.85, 0.25, 1.15);
+    const sunScreenX = 1280 * sceneDef.sunX - camera.yaw * 120;
+
+    ctx.save();
+    traceSea();
+    ctx.clip();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // Sun reflection column stretching down the water from the horizon.
+    ctx.save();
+    ctx.translate(sunScreenX, topY + 14);
+    ctx.scale(1, 2.9);
+    const wash = ctx.createRadialGradient(0, 4, 6, 0, 4, 220);
+    wash.addColorStop(0, rgb(sceneDef.sunGlow, 0.16 * spark));
+    wash.addColorStop(0.28, rgb(sceneDef.sun, 0.085 * spark));
+    wash.addColorStop(0.68, rgb(sceneDef.sunGlow, 0.045 * spark));
+    wash.addColorStop(1, rgb(sceneDef.sunGlow, 0));
+    ctx.fillStyle = wash;
+    ctx.fillRect(-240, -60, 480, 560);
+    ctx.restore();
+
+    // Shimmering wave dashes, denser inside the sun column.
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 46; i += 1) {
+      const along = (i * 0.149 + time * 0.012) % 1;
+      const y = topY + 10 + along * along * (FIELD_HEIGHT - topY);
+      const spread = 26 + along * 230;
+      const jitter = Math.sin(i * 12.9898 + 4.1) * 43758.5453;
+      const x = sunScreenX + ((jitter - Math.floor(jitter)) * 2 - 1) * spread;
+      const tw = 0.5 + 0.5 * Math.sin(time * 2.1 + i * 1.7);
+      const w = 10 + (i % 5) * 11 + along * 22;
+      ctx.strokeStyle = `rgba(255, 246, 220, ${(0.05 + 0.2 * (1 - along) * tw).toFixed(3)})`;
+      ctx.lineWidth = 1.1 + along * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.5, y);
+      ctx.lineTo(x + w * 0.5, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Surf lines along shorelines where terrain crosses sea level.
+    ctx.save();
+    const startRow = Math.floor((camera.pos[2] + 28) / TERRAIN.zStep);
+    for (let k = 0; k < 24; k += 1) {
+      const row = startRow + k;
+      const z = row * TERRAIN.zStep;
+      const hs = rowAt(row);
+      let edge = -1;
+      for (let c = cols - 2; c >= 0; c -= 1) {
+        if (hs[c] >= 0.25 && hs[c + 1] < 0.25) {
+          edge = c;
+          break;
+        }
+      }
+      if (edge < 0) continue;
+      const coastX = TERRAIN.xMin + edge * TERRAIN.xStep;
+      const wob = Math.sin(z * 0.21 + time * 1.6) * 1.6;
+      const a = camera.project(coastX + wob, 0.35, z);
+      const b = camera.project(coastX + wob + 26, 0.35, z);
+      if (!a || !b) continue;
+      const dist = Math.hypot(coastX - camera.pos[0], z - camera.pos[2]);
+      const fade = clamp(0.46 - dist * 0.0011, 0.04, 0.4);
+      const surf = 0.5 + 0.5 * Math.sin(z * 0.42 + time * 1.9);
+      ctx.strokeStyle = `rgba(236, 252, 255, ${(fade * (0.45 + 0.55 * surf)).toFixed(3)})`;
+      ctx.lineWidth = clamp((640 / Math.max(12, dist)) * 0.24, 0.8, 3.2);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.restore();
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 24; i += 1) {
-      const along = ((i * 0.173 + time * 0.006) % 1);
+    for (let i = 0; i < 18; i += 1) {
+      const along = (i * 0.173 + time * 0.006) % 1;
       const y = topY + 12 + along * along * (FIELD_HEIGHT - topY);
-      const x = 200 + ((i * 197.3) % 880) + Math.sin(time * 0.6 + i) * 14;
+      const x = 120 + ((i * 197.3) % 900) + Math.sin(time * 0.6 + i) * 14;
       const w = 16 + (i % 5) * 12;
-      ctx.strokeStyle = `rgba(255, 248, 224, ${0.02 + 0.09 * (1 - along)})`;
+      ctx.strokeStyle = `rgba(255, 248, 224, ${(0.02 + 0.07 * (1 - along)).toFixed(3)})`;
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(x, y);
@@ -219,11 +296,15 @@ export function createTerrainRenderer() {
         const patch = valueNoise2(xMid * 0.035 + 31, zMid * 0.035 + 47);
         shade *= 0.88 + patch * 0.15;
         if (avgH > 30 && maxH > 33) shade += 0.04;
-        const lit = [
+        let lit = [
           clamp(Math.round(base[0] * shade), 0, 255),
           clamp(Math.round(base[1] * shade), 0, 255),
           clamp(Math.round(base[2] * shade), 0, 255),
         ];
+        if (avgH > 26) {
+          const rim = smoothstep(26, 46, avgH) * (0.1 + 0.12 * detail);
+          lit = mixRgb(lit, sceneDef.sun, rim);
+        }
         const fogged = mixRgb(lit, sceneDef.fog, clamp(fogT, 0, 0.96));
         ctx.fillStyle = `rgb(${fogged[0]},${fogged[1]},${fogged[2]})`;
         ctx.fill();

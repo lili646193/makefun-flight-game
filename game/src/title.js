@@ -30,8 +30,16 @@ export function drawTitle(ctx, flight, best, time) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `700 11px ${MONO}`;
-  ctx.fillStyle = 'rgba(255, 214, 132, 0.92)';
-  ctx.fillText('MAKEFUN AERIAL TRIAL  ·  AURIC COAST  ·  $100 CIRCUIT', 640, 54);
+  const badgeText = 'MAKEFUN AERIAL TRIAL  ·  AURIC COAST  ·  $100 CIRCUIT';
+  const badgeW = ctx.measureText(badgeText).width + 48;
+  roundedRect(ctx, 640 - badgeW / 2, 38, badgeW, 30, 15);
+  ctx.fillStyle = 'rgba(8, 16, 26, 0.42)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 210, 130, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 218, 140, 0.96)';
+  ctx.fillText(badgeText, 640, 54);
 
   const titleGrad = ctx.createLinearGradient(0, 108, 0, 214);
   titleGrad.addColorStop(0, '#fffaf0');
@@ -53,6 +61,51 @@ export function drawTitle(ctx, flight, best, time) {
   ctx.fillText('GOLDEN CIRCUIT', 644, 242);
   ctx.letterSpacing = '0px';
 
+  // Ornamental rules flanking the wordmark and framing the subtitle.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const side of [-1, 1]) {
+    const x0 = 640 + side * 396;
+    const x1 = 640 + side * 594;
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, 'rgba(255, 224, 160, 0.55)');
+    g.addColorStop(1, 'rgba(255, 224, 160, 0)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x0, 152);
+    ctx.lineTo(x1, 152);
+    ctx.stroke();
+    const cx = x0 + 12 * side;
+    ctx.fillStyle = 'rgba(255, 230, 176, 0.88)';
+    ctx.beginPath();
+    ctx.moveTo(cx, 146);
+    ctx.lineTo(cx + 6, 152);
+    ctx.lineTo(cx, 158);
+    ctx.lineTo(cx - 6, 152);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const rule = ctx.createLinearGradient(380, 0, 900, 0);
+  rule.addColorStop(0, 'rgba(255, 214, 132, 0)');
+  rule.addColorStop(0.5, 'rgba(255, 224, 160, 0.7)');
+  rule.addColorStop(1, 'rgba(255, 214, 132, 0)');
+  ctx.strokeStyle = rule;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(420, 267);
+  ctx.lineTo(860, 267);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 232, 180, 0.95)';
+  ctx.beginPath();
+  ctx.moveTo(640, 262);
+  ctx.lineTo(646, 267);
+  ctx.lineTo(640, 272);
+  ctx.lineTo(634, 267);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
   ctx.font = `500 17px ${FONT}`;
   ctx.fillStyle = 'rgba(232, 244, 252, 0.9)';
   ctx.fillText('Thread sixteen glowing rings over the snowline and sea, then land on the coast strip.', 640, 286);
@@ -70,6 +123,23 @@ export function drawTitle(ctx, flight, best, time) {
   ctx.strokeStyle = 'rgba(255, 244, 214, 0.85)';
   ctx.lineWidth = 1.6;
   ctx.stroke();
+  ctx.save();
+  roundedRect(ctx, 422, 342, 436, 56, 28);
+  ctx.clip();
+  const sweepX = 422 + ((time * 0.22) % 1) * 560 - 90;
+  const sweep = ctx.createLinearGradient(sweepX, 0, sweepX + 112, 0);
+  sweep.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  sweep.addColorStop(0.5, 'rgba(255, 255, 255, 0.38)');
+  sweep.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = sweep;
+  ctx.beginPath();
+  ctx.moveTo(sweepX + 34, 342);
+  ctx.lineTo(sweepX + 146, 342);
+  ctx.lineTo(sweepX + 102, 398);
+  ctx.lineTo(sweepX - 10, 398);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
   ctx.fillStyle = '#20150a';
   ctx.font = `800 18px ${FONT}`;
   ctx.fillText('PRESS SPACE OR CLICK TO FLY', 640, 371);

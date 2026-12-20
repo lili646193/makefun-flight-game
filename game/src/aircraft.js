@@ -346,10 +346,29 @@ export function drawAircraft(ctx, state, time, offsetX = 0, offsetY = 0) {
   // Sun glint along the canopy and wing roots.
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = `rgba(255,255,255,${0.12 + pulse * 0.04})`;
+    ctx.fillStyle = `rgba(255,255,255,${0.12 + pulse * 0.04})`;
   ctx.beginPath();
   ctx.ellipse(-66, 6, 42, 3.2, -0.04, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+
+  // Afterburner ember sparks trailing from both nozzles.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const embers = boost > 0.15 ? 14 : 6;
+  for (let i = 0; i < embers; i += 1) {
+    const side = i % 2 === 0 ? -42 : 42;
+    const cycle = (time * (2.6 + (i % 3) * 0.75) + i * 0.37) % 1;
+    const ex = side + ((i % 3) - 1) * 5 + Math.sin(time * 9 + i * 1.9) * 2.6;
+    const ey = 46 + cycle * (34 + boost * 40);
+    const rad = clamp((1 - cycle) * (1.5 + boost * 2.3), 0.4, 4);
+    const col = boost > 0.3 ? [255, 186, 104] : [255, 214, 156];
+    glow(ctx, ex, ey, rad * 3.6, col, (1 - cycle) * (0.4 + boost * 0.45));
+    ctx.fillStyle = rgba([255, 246, 226], (1 - cycle) * 0.75);
+    ctx.beginPath();
+    ctx.arc(ex, ey, rad * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 
   ctx.restore();

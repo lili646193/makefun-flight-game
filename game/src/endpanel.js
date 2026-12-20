@@ -51,12 +51,117 @@ function stat(ctx, label, value, x, color) {
   ctx.fillText(value, x + 84, 494);
 }
 
+function confetti(ctx, phase) {
+  const colors = ['#ffd47a', '#ffb05c', '#7ee8ff', '#fff4e0', '#ff8f7a'];
+  ctx.save();
+  for (let i = 0; i < 46; i += 1) {
+    const a = Math.sin(i * 91.7 + 3.1) * 43758.5453;
+    const b = Math.sin(i * 37.3 + 9.4) * 24634.6345;
+    const fx = a - Math.floor(a);
+    const fy = b - Math.floor(b);
+    let x = fx * W;
+    const y = (fy * 760 + phase * 46) % 760 - 20;
+    const inCenter = x > 286 && x < 994 && y > 118 && y < 626;
+    if (inCenter) {
+      x = x < W / 2 ? 60 + fx * 220 : 1000 + fx * 220;
+    }
+    const sway = Math.sin(phase * 2 + i * 1.7) * 12;
+    const size = 3 + (i % 4) * 1.8;
+    ctx.save();
+    ctx.translate(x + sway, y);
+    ctx.rotate(phase * (1 + (i % 5) * 0.4) + i);
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.globalAlpha = 0.55 + 0.35 * ((i % 3) / 2);
+    ctx.fillRect(-size, -size * 0.45, size * 2, size * 0.9);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function finishFlair(ctx, phase) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const cx = 640;
+  const cy = 338;
+  for (let i = 0; i < 22; i += 1) {
+    const a = (i / 22) * Math.PI * 2 + Math.sin(phase * 0.6) * 0.06;
+    const r0 = 96 + (i % 3) * 6;
+    const r1 = r0 + 26 + (i % 4) * 9;
+    ctx.strokeStyle = `rgba(255, 214, 132, ${0.11 + (i % 2) * 0.05})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+    ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255, 214, 132, 0.26)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 92, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 214, 132, 0.12)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 104, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // CLEARED stamp.
+  ctx.save();
+  ctx.translate(898, 178);
+  ctx.rotate(-0.14);
+  ctx.strokeStyle = 'rgba(255, 216, 138, 0.78)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, 0, 30, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 226, 164, 0.92)';
+  ctx.font = `800 9px ${MONO}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('CLEARED', 0, 0);
+  ctx.restore();
+  confetti(ctx, phase);
+}
+
+function crashFlair(ctx, phase) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [ox, oy, dir] of [[312, 146, 1], [968, 598, -1]]) {
+    for (let i = 0; i < 7; i += 1) {
+      const a = (dir > 0 ? 0.35 : Math.PI + 0.35) + (i - 3) * 0.24 + Math.sin(phase + i) * 0.04;
+      const len = 26 + (i % 3) * 16;
+      ctx.strokeStyle = `rgba(255, 128, 104, ${0.32 + (i % 2) * 0.14})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + Math.cos(a) * len, oy + Math.sin(a) * len);
+      ctx.stroke();
+    }
+  }
+  const flash = ctx.createLinearGradient(0, 132, 0, 612);
+  flash.addColorStop(0, 'rgba(255, 96, 72, 0.13)');
+  flash.addColorStop(0.5, 'rgba(255, 96, 72, 0)');
+  flash.addColorStop(1, 'rgba(255, 96, 72, 0.1)');
+  ctx.fillStyle = flash;
+  ctx.fillRect(300, 132, 680, 480);
+  ctx.restore();
+}
+
 export function drawEnd(ctx, flight, best) {
   const finish = flight.outcome === 'finish';
   const crash = flight.outcome === 'crash';
   const accent = finish ? '#ffd47a' : '#ff9278';
-  ctx.fillStyle = finish ? 'rgba(3, 10, 18, 0.58)' : 'rgba(16, 5, 7, 0.68)';
-  ctx.fillRect(0, 0, W, H);
+  const phase = flight.finishTime || 0;
+  if (finish) {
+    const warm = ctx.createLinearGradient(0, 0, 0, H);
+    warm.addColorStop(0, 'rgba(32, 22, 10, 0.55)');
+    warm.addColorStop(1, 'rgba(6, 12, 20, 0.72)');
+    ctx.fillStyle = warm;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    ctx.fillStyle = crash ? 'rgba(16, 5, 7, 0.68)' : 'rgba(3, 10, 18, 0.62)';
+    ctx.fillRect(0, 0, W, H);
+  }
 
   roundedRect(ctx, 300, 132, 680, 480, 20);
   ctx.fillStyle = 'rgba(5, 14, 24, 0.95)';
@@ -64,6 +169,9 @@ export function drawEnd(ctx, flight, best) {
   ctx.strokeStyle = finish ? 'rgba(255, 208, 120, 0.55)' : 'rgba(255, 130, 110, 0.5)';
   ctx.lineWidth = 1.8;
   ctx.stroke();
+
+  if (finish) finishFlair(ctx, phase);
+  else if (crash) crashFlair(ctx, phase);
 
   ctx.fillStyle = accent;
   ctx.font = `700 12px ${MONO}`;

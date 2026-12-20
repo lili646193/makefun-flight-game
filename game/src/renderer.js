@@ -9,6 +9,7 @@ import { drawRunway } from './runway.js';
 import { drawRings } from './rings.js';
 import { drawAircraft } from './aircraft.js';
 import { drawSpeedStreaks } from './effects.js';
+import { drawAirMotes, drawRingBurst, drawCinematic } from './atmosphere.js';
 import { drawHud, drawReticle } from './hud.js';
 import { drawTitle } from './title.js';
 import { drawPause, drawEnd } from './endpanel.js';
@@ -47,14 +48,18 @@ export function createRenderer(canvas) {
     terrain.draw(ctx, camera, sceneDef, time);
     if (aircraft.z > 1560) drawRunway(ctx, camera, sceneDef, time);
     drawRings(ctx, camera, flight.rings, titleMode ? -1 : flight.nextRing, sceneDef, time, false);
+    drawRingBurst(ctx, camera, flight, sceneDef, time, titleMode);
     drawSpeedStreaks(ctx, aircraft, time);
+    drawAirMotes(ctx, camera, sceneDef, time);
     drawAircraft(ctx, aircraft, time, 0, titleMode ? 150 : 52);
 
     if (titleMode) {
+      drawCinematic(ctx, sceneDef, time, FIELD.width, FIELD.height, 0.55);
       drawTitle(ctx, flight, best, time);
       return;
     }
 
+    drawCinematic(ctx, sceneDef, time, FIELD.width, FIELD.height, 0.9);
     drawReticle(ctx);
     if (flight.mode === 'paused') {
       drawHud(ctx, flight, sceneDef, time);

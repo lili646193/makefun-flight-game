@@ -3,6 +3,7 @@
 
 import { FIELD, FONT } from './config.js';
 import { clamp, fract, rgb } from './math.js';
+import { drawSunShafts, drawSkyWisps } from './atmosphere.js';
 
 const STAR_COUNT = 96;
 const STARS = [];
@@ -120,6 +121,9 @@ export function createSkyRenderer() {
     const sunY = horizonY - (0.5 - sceneDef.sunY) * H;
     const sunSize = sceneDef.sunSize;
 
+    drawSunShafts(ctx, sunX, sunY, sceneDef, time, horizonY, W);
+    drawSkyWisps(ctx, horizonY, sceneDef, time, W);
+
     const halo = ctx.createRadialGradient(sunX, sunY, sunSize * 0.4, sunX, sunY, sunSize * 8.5);
     halo.addColorStop(0, rgb(sceneDef.sunGlow, 0.55));
     halo.addColorStop(0.22, rgb(sceneDef.sunGlow, 0.25));
@@ -136,6 +140,21 @@ export function createSkyRenderer() {
     ctx.beginPath();
     ctx.arc(sunX, sunY, sunSize, 0, Math.PI * 2);
     ctx.fill();
+
+    // Thin corona rings so the disc reads as a luminous sun/moon rather than a flat dot.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = rgb(sceneDef.sunGlow, 0.15);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunSize * 1.32 + Math.sin(time * 0.8) * 1.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = rgb(sceneDef.sun, 0.075);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunSize * 1.68, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
 
     ctx.globalAlpha = 0.16;
     ctx.fillStyle = rgb(sceneDef.sunGlow);

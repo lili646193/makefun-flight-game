@@ -82,11 +82,27 @@ export function drawRunway(ctx, camera, sceneDef, time) {
   // Runway edge lights and approach lead-in lights.
   for (let z = z0 + 4; z <= z1; z += 38) {
     for (const side of [-1, 1]) {
+      const col = side < 0 ? [255, 190, 92] : [130, 224, 255];
+      const pool = camera.project(cx + side * (halfW + 1.1), y + 0.04, z);
+      if (pool && night) {
+        const pr = clamp(pool.scale * 4.6, 10, 64);
+        ctx.save();
+        ctx.translate(pool.x, pool.y);
+        ctx.scale(1, 0.34);
+        const pg = ctx.createRadialGradient(0, 0, 1, 0, 0, pr);
+        pg.addColorStop(0, rgba(col, 0.3));
+        pg.addColorStop(0.5, rgba(col, 0.11));
+        pg.addColorStop(1, rgba(col, 0));
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
       const p = camera.project(cx + side * (halfW + 1.1), y + 0.8, z);
       if (!p) continue;
       const r = clamp(p.scale * 0.9, 1.2, 4.2);
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 5.5);
-      const col = side < 0 ? [255, 190, 92] : [130, 224, 255];
       g.addColorStop(0, rgba(col, 0.95 * lightAlpha));
       g.addColorStop(0.35, rgba(col, 0.42 * lightAlpha));
       g.addColorStop(1, rgba(col, 0));

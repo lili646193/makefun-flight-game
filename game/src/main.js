@@ -115,6 +115,7 @@ function updateStep(controls) {
 
 function runShots() {
   const staged = stageShot(shot, flight);
+  flight.ringFlash = 0;
   sceneKey = staged.scene;
   let painted = 0;
   function paint() {
